@@ -1,0 +1,21 @@
+id = "theodotdot/thor-window-menu"
+name = "Window Menu"
+version = "0.1.0"
+plugin_api = 42
+author = "theodotdot"
+license = "MIT"
+icon = "app-window"
+description = "Focused-window actions for the Thor: send between screens, maximize/restore, close."
+tags = ["thor", "window", "niri"]
+
+[[panel]]
+id = "menu"
+entry = "menu.luau"
+width = 320
+height = "content"
+max_height = 360
+placement = "floating"
+position = "center"
+layer = "overlay"
+keyboard_focus = "exclusive"
+capture_keys = ["Up", "Down", "Left", "Right", "Return"]

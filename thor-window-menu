@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Open the focused-window action menu (Noctalia theodotdot/thor-window-menu).
+
+The Thor's QuickAccess ("...") button emits Super+Q, which niri binds to this
+helper. Capture the focused window before the panel opens: niri reports
+focused-window as null while the panel layer surface holds keyboard focus, and
+the panel actions target the captured id with --id.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+
+PANEL = "theodotdot/thor-window-menu:menu"
+
+
+def niri_json(*args: str):
+    try:
+        result = subprocess.run(
+            ["niri", "msg", "--json", *args],
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    try:
+        return json.loads(result.stdout)
+    except json.JSONDecodeError:
+        return None
+
+
+def focused_window_id() -> str:
+    focused = niri_json("focused-window")
+    if isinstance(focused, dict) and focused.get("id") is not None:
+        return str(focused["id"])
+    # The panel may already be open (this press closes it), or another Noctalia
+    # panel may hold focus. Fall back to the focused workspace's active window.
+    workspaces = niri_json("workspaces")
+    if isinstance(workspaces, list):
+        for workspace in workspaces:
+            if (
+                isinstance(workspace, dict)
+                and workspace.get("is_focused")
+                and workspace.get("active_window_id") is not None
+            ):
+                return str(workspace["active_window_id"])
+    return ""
+
+
+def main() -> int:
+    argv = ["noctalia", "msg", "panel-toggle", PANEL]
+    window_id = focused_window_id()
+    if window_id:
+        argv.append(window_id)
+    os.execvp(argv[0], argv)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

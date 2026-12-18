@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Local secrets
+.env
+.env.*
